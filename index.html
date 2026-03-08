@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>chúc chị gái mùng 8/3 ngày càng xinh </title>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.2);
+            --gold: #f9d976;
+            --pink: #ff85a1;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, #430089, #82006d, #ff4b5c); /* Nền Gradient cực sâu */
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG { 0% {background-position: 0% 50%;} 50% {background-position: 100% 50%;} 100% {background-position: 0% 50%;} }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* PHONG THƯ SANG TRỌNG */
+        #box-envelope {
+            position: relative; z-index: 10; cursor: pointer; transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .envelope {
+            width: 300px; height: 200px; background: #9b2242; border-radius: 12px;
+            position: relative; box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .flap {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-left: 150px solid transparent; border-right: 150px solid transparent;
+            border-top: 120px solid #c22b53; border-radius: 12px 12px 0 0; z-index: 2;
+        }
+
+        .seal-gold {
+            position: absolute; top: 85px; left: 50%; transform: translateX(-50%);
+            width: 70px; height: 70px; background: radial-gradient(circle, #ffe48a, #d4af37);
+            border-radius: 50%; z-index: 3; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6); border: 3px solid #fff;
+        }
+
+        /* TẤM THIỆP KÍNH MỜ (GLASSMORPHISM) */
+        #letter-premium {
+            display: none; position: relative; z-index: 20; width: 90%; max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 50px 30px; text-align: center; color: white;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            opacity: 0; transform: translateY(50px); transition: 1.5s;
+        }
+
+        .show-letter { display: block !important; opacity: 1 !important; transform: translateY(0) !important; }
+
+        h1 { font-size: 28px; margin: 0; background: linear-gradient(to right, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 2px; }
+        .divider { width: 50px; height: 3px; background: var(--gold); margin: 20px auto; border-radius: 2px; }
+
+        .ch-box { font-size: 22px; font-weight: bold; margin: 20px 0; line-height: 1.6; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .vn-box { font-size: 16px; opacity: 0.9; line-height: 1.8; font-weight: 300; }
+
+        .btn-interact {
+            margin-top: 35px; padding: 12px 30px; background: white; color: #82006d;
+            border: none; border-radius: 50px; font-weight: bold; cursor: pointer;
+            transition: 0.3s; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .btn-interact:hover { transform: scale(1.1); box-shadow: 0 15px 30px rgba(255,255,255,0.2); }
+
+        .fade-out { opacity: 0; transform: scale(1.5) blur(10px); pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="box-envelope" onclick="unfold()">
+        <div class="envelope">
+            <div class="flap"></div>
+            <div class="seal-gold">
+                <span style="font-size: 24px;">👑</span>
+            </div>
+        </div>
+        <p style="color: #fff; text-align: center; margin-top: 30px; font-weight: bold; font-size: 14px; letter-spacing: 5px; text-transform: uppercase;">•chúc chị gái mùng 8/3 •</p>
+    </div>
+
+    <div id="letter-premium">
+        <h1>🌸 女神节快乐 🌸</h1>
+        <div class="divider"></div>
+        <div class="ch-box">
+           祝你三月八日光明美好：<br>
+            青春永驻，汉语通达，<br>
+            事业有成，富贵一生！
+        </div>
+        <div class="vn-box">
+            Chúc chị một ngày 8/3 rạng rỡ xinh đẹp !<br>
+            Mãi mãi trẻ trung, tiếng Trung thông thạo như người bản xứ.<br>
+            Vạn sự hanh thông và tiền tài luôn rủng rỉnh chị nhé!
+        </div>
+        <button class="btn-interact" onclick="spawnMore()">🌸</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let petals = [];
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Petal {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 8 + 5;
+                this.speedY = Math.random() * 1.5 + 1;
+                this.speedX = Math.random() * 1.5 - 0.75;
+                this.angle = Math.random() * 360;
+                this.spin = Math.random() * 2 - 1;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle * Math.PI / 180);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size, this.size/2, 0, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255, 183, 197, 0.8)";
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#ffb7c5";
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.angle += this.spin;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+        }
+
+        function unfold() {
+            document.getElementById('box-envelope').classList.add('fade-out');
+            setTimeout(() => {
+                document.getElementById('box-envelope').style.display = 'none';
+                const letter = document.getElementById('letter-premium');
+                letter.classList.add('show-letter');
+                for(let i=0; i<80; i++) petals.push(new Petal());
+                animate();
+            }, 800);
+        }
+
+        function spawnMore() {
+            for(let i=0; i<20; i++) petals.push(new Petal());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
